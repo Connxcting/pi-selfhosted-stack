@@ -55,6 +55,10 @@
         icon: forgejo.png
         siteMonitor: http://forgejo:3000
     - Pi-hole:
-        href: http://192.168.1.83/admin
+        href: http://<pi-ip>/admin
         description: Ad blocking DNS
         icon: pi-hole.png
+    - Home Assistant:
+        href: http://<pi-ip>:8123
+        description: Smart home and Roberto AI (home Wi-Fi only)
+        icon: home-assistant.png

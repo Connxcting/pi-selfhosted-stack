@@ -15,6 +15,7 @@ flowchart LR
         VW[Vaultwarden<br/>127.0.0.1:8081]
         APPS[9 Docker apps<br/>all on 127.0.0.1]
         HP[Homepage dashboard]
+        HA[Home Assistant + Whisper + Piper<br/>voice for the Echo Show]
         JF[Jellyfin :8096<br/>next]
         B[backup.sh<br/>nightly cron]
     end
@@ -44,6 +45,9 @@ flowchart LR
 | **Backups** | Nightly `sqlite3 .backup` for the vault + rsync of the whole stack to an ext4 USB drive | local | ✅ 03:00 cron, tested |
 | **Donetick** | Chores | tailnet only (HTTPS :8448) | ✅ running, sign-up closed |
 | **OpenCloud** | File sync | tailnet only (HTTPS :8454) | ✅ running |
+| **Home Assistant** | Smart home hub and voice pipeline for the Echo Show ("Roberto AI") | LAN (:8123) | ✅ running |
+| **Whisper** | Speech to text for Home Assistant (Wyoming) | localhost only (:10300) | ✅ running |
+| **Piper** | Text to speech for Home Assistant (Wyoming) | localhost only (:10200) | ✅ running |
 | **Jellyfin** | Media server (direct play) | LAN | next |
 | **Unbound** | Private recursive DNS with DNSSEC | localhost only | planned |
 
@@ -98,6 +102,9 @@ flowchart LR
 | 2026-12-07 | `tailscale serve` said "Access denied" | Changing serve config needs root by default | One-time `sudo tailscale set --operator=$USER` |
 | 2026-12-07 | The Hermes Agent gateway had restarted 425 times | A second, unmanaged copy started after a crash and held the lock | Stopped the stray copy so systemd owns it; Uptime Kuma alerts planned |
 | 2026-12-04 | The Pi had two LAN addresses | Ethernet and Wi-Fi were both connected | Checked the router hands out the Ethernet address as DNS, then `nmcli radio wifi off` |
+| 2026-12-08 | The Echo heard its wake word but never answered | Home Assistant's voice assistant had no speech-to-text or text-to-speech engine | Added Whisper and Piper containers and connected them with the Wyoming Protocol integration at `127.0.0.1` |
+| 2026-12-08 | HACS refused to install | Home Assistant 2026.11 and newer replaced HACS with the built-in Marketplace | Installed community integrations from Settings > Marketplace |
+| 2026-12-08 | Couldn't edit Home Assistant's `.storage` files from the host | The files are owned by root inside the container | Stop Home Assistant, edit them through a throwaway `docker run` of the same image, back them up first, then start it again |
 
 ## Security notes
 - Service data (`vw-data/`, every app's data folder), `.env` files and Pi-hole Teleporter exports are git-ignored.
