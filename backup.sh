@@ -23,4 +23,9 @@ rsync -a /home/<user>/hermes-backups/ "$DEST/hermes/"
 rsync -a /home/<user>/bin/ "$DEST/bin/"
 echo "Backup OK $(date)"
 # Tell Uptime Kuma the backup finished; no check-in within 25 h = Telegram alert.
-curl -fsS -m 10 -o /dev/null "http://127.0.0.1:3001/api/push/$(cat /home/<user>/.kuma-backup-push)?status=up&msg=Backup%20OK" || true
+docker compose start $APPS
+trap - EXIT
+for i in 1 2 3 4 5 6; do  # Kuma needs a few seconds after starting
+  curl -fsS -m 10 -o /dev/null "http://127.0.0.1:3001/api/push/$(cat /home/<user>/.kuma-backup-push)?status=up&msg=Backup%20OK" && break
+  sleep 10
+done
