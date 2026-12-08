@@ -77,6 +77,7 @@ flowchart LR
 | `.env.example` | Names of the secrets the stack needs |
 | `backup.sh` | Nightly backup of the vault and every app (root cron, 03:00, logs to `/var/log/vw-backup.log`) |
 | `homepage/` | Dashboard layout and service tiles |
+| `scripts/hermes-heartbeat.sh` | Cron job (every minute) that pings an Uptime Kuma push monitor only while the Hermes Agent service is healthy |
 | `docs/pihole-setup.md` | Full Pi-hole guide: install, network, blocklists, Unbound, Tailscale, maintenance |
 | `docs/stack-setup.md` | Step-by-step for the Docker stack, Tailscale and backups |
 

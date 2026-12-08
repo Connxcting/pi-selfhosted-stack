@@ -111,7 +111,7 @@ services:
     container_name: homepage
     restart: unless-stopped
     environment:
-      HOMEPAGE_ALLOWED_HOSTS: <pi-name>.<tailnet>.ts.net:8453
+      HOMEPAGE_ALLOWED_HOSTS: <pi-name>.<tailnet>.ts.net:8453,homepage:3000
       PUID: "1000"
       PGID: "1000"
     extra_hosts:
