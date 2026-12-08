@@ -66,7 +66,7 @@ flowchart LR
 3. Replace `<pi-name>.<tailnet>` in `docker-compose.yml` and `homepage/services.yaml` with your Pi's Tailscale name.
 4. Run `docker compose config -q` to check the file, then `docker compose up -d`.
 5. Publish each app to your tailnet, for example `tailscale serve --bg --https=8444 http://127.0.0.1:3001`. Run `sudo tailscale set --operator=$USER` once first so this works without sudo.
-6. Change any default login right away (Grocy starts as `admin` / `admin`), and set Homebox registration to `"false"` after you create your account.
+6. Create your account in each app, then change any default login (Grocy starts as `admin` / `admin`). Homebox, Papra and Forgejo ship here with sign-up turned off, so set `HBOX_OPTIONS_ALLOW_REGISTRATION`, `AUTH_IS_REGISTRATION_ENABLED` and `FORGEJO__service__DISABLE_REGISTRATION` to allow sign-up while you register, then back. Turn on LubeLogger's login under Settings → Enable Authentication.
 
 `docs/stack-setup.md` walks through the first service (Vaultwarden) and the backup drive in more detail.
 

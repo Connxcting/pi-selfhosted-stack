@@ -26,7 +26,7 @@ services:
     restart: unless-stopped
     environment:
       TZ: America/Chicago
-      HBOX_OPTIONS_ALLOW_REGISTRATION: "true"  # set to false after your account exists
+      HBOX_OPTIONS_ALLOW_REGISTRATION: "false"
       HBOX_AUTH_API_KEY_PEPPER: ${HOMEBOX_PEPPER}
     volumes:
       - ./homebox:/data
@@ -71,6 +71,7 @@ services:
     user: "1000:1000"
     environment:
       AUTH_SECRET: ${PAPRA_AUTH_SECRET}
+      AUTH_IS_REGISTRATION_ENABLED: "false"
       APP_BASE_URL: https://<pi-name>.<tailnet>.ts.net:8451
     volumes:
       - ./papra:/app/app-data
@@ -98,6 +99,7 @@ services:
       USER_UID: "1000"
       USER_GID: "1000"
       FORGEJO__server__ROOT_URL: https://<pi-name>.<tailnet>.ts.net:8452/
+      FORGEJO__service__DISABLE_REGISTRATION: "true"
     volumes:
       - ./forgejo:/data
       - /etc/localtime:/etc/localtime:ro
