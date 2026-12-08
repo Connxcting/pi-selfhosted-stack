@@ -136,6 +136,22 @@ services:
     ports:
       - "127.0.0.1:2021:2021"
 
+  opencloud:
+    image: opencloudeu/opencloud-rolling:latest
+    container_name: opencloud
+    restart: unless-stopped
+    network_mode: host  # Tailscale firewall blocks bridge containers from reaching OC_URL; host network can
+    extra_hosts:
+      - "<pi-name>.<tailnet>.ts.net:<pi-tailscale-ip>"
+    environment:
+      OC_URL: https://<pi-name>.<tailnet>.ts.net:8454
+      PROXY_HTTP_ADDR: 127.0.0.1:9200
+      PROXY_TLS: "false"
+      OC_INSECURE: "false"
+    volumes:
+      - ./opencloud/config:/etc/opencloud
+      - ./opencloud/data:/var/lib/opencloud
+
   # Next: uncomment once there is media to serve.
   # jellyfin:
   #   image: jellyfin/jellyfin:latest

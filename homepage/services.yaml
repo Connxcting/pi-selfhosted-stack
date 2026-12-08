@@ -29,6 +29,10 @@
         description: Car maintenance
         icon: lubelogger.png
         siteMonitor: http://lubelogger:8080
+    - OpenCloud:
+        href: https://<pi-name>.<tailnet>.ts.net:8454
+        description: Files and sync
+        icon: opencloud.png
     - Papra:
         href: https://<pi-name>.<tailnet>.ts.net:8451
         description: Documents

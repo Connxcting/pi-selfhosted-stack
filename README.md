@@ -2,7 +2,7 @@
 
 A Raspberry Pi 5 (Pironman case, NVMe boot) that started as a Pi-hole ad-blocker and is growing into a small, carefully chosen self-hosted stack, without overloading the hardware or breaking DNS for the house.
 
-> **Status:** Pi-hole, Tailscale, Vaultwarden and 10 more self-hosted apps running behind a Homepage dashboard, with nightly backups of the whole stack (Dec 2026). OpenCloud and Jellyfin next.
+> **Status:** Pi-hole, Tailscale, Vaultwarden and 11 more self-hosted apps running behind a Homepage dashboard, with nightly backups of the whole stack (Dec 2026). Jellyfin next.
 
 ## Architecture
 ```mermaid
@@ -43,7 +43,7 @@ flowchart LR
 | **Homepage** | One dashboard with a live up/down tile per app | tailnet only (HTTPS :8453) | ✅ running, pinned to the PC taskbar |
 | **Backups** | Nightly `sqlite3 .backup` for the vault + rsync of the whole stack to an ext4 USB drive | local | ✅ 03:00 cron, tested |
 | **Donetick** | Chores | tailnet only (HTTPS :8448) | ✅ running, sign-up closed |
-| **OpenCloud** | File sync | tailnet only | planned |
+| **OpenCloud** | File sync | tailnet only (HTTPS :8454) | ✅ running |
 | **Jellyfin** | Media server (direct play) | LAN | next |
 | **Unbound** | Private recursive DNS with DNSSEC | localhost only | planned |
 
@@ -78,6 +78,7 @@ flowchart LR
 | `backup.sh` | Nightly backup of the vault and every app (root cron, 03:00, logs to `/var/log/vw-backup.log`) |
 | `homepage/` | Dashboard layout and service tiles |
 | `scripts/hermes-heartbeat.sh` | Cron job (every minute) that pings an Uptime Kuma push monitor only while the Hermes Agent service is healthy |
+| `scripts/opencloud-heartbeat.sh` | Cron job (every minute) that pings an Uptime Kuma push monitor while OpenCloud answers on localhost |
 | `scripts/hermes-nightly-backup.sh` | 02:45 cron: `hermes backup` zip (newest 3 kept), which `backup.sh` then copies to USB |
 | `docs/pihole-setup.md` | Full Pi-hole guide: install, network, blocklists, Unbound, Tailscale, maintenance |
 | `docs/stack-setup.md` | Step-by-step for the Docker stack, Tailscale and backups |
@@ -91,6 +92,7 @@ flowchart LR
 | 2026-12-04 | First `findmnt --verify` failed after adding the USB drive to fstab | The mount folder `/mnt/backup` didn't exist yet | `sudo mkdir -p /mnt/backup`, then verify again before mounting |
 | 2026-12-04 | `ls -l` showed the backup readable by everyone | Default file permissions | `umask 077` in the script, `chmod 600` on the existing file |
 | 2026-12-04 | PC couldn't log in to Vaultwarden | Tailscale wasn't connected on the PC; the Bitwarden region option only shows on the first login screen | Connect Tailscale; go back to the email screen and pick Self-hosted |
+| 2026-12-07 | OpenCloud login would fail from a normal Docker container | OpenCloud must reach its own public URL, and Tailscale's firewall drops traffic to the Pi's Tailscale IP that comes from Docker bridge networks | Run OpenCloud with `network_mode: host`, listening only on `127.0.0.1:9200`, with `extra_hosts` pointing its URL at the Tailscale IP |
 | 2026-12-07 | Homebox crash-looped on first start | New versions refuse to start without `HBOX_AUTH_API_KEY_PEPPER` (32+ bytes) | Generated one with `openssl rand -base64 48` into `.env` |
 | 2026-12-07 | Dashboard health checks would never reach the apps | Apps listen on the host's `127.0.0.1`, which `host.docker.internal` can't reach from a container | Check apps by container name on the shared Docker network (`http://actual:5006`) |
 | 2026-12-07 | `tailscale serve` said "Access denied" | Changing serve config needs root by default | One-time `sudo tailscale set --operator=$USER` |
