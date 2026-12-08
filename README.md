@@ -78,6 +78,7 @@ flowchart LR
 | `backup.sh` | Nightly backup of the vault and every app (root cron, 03:00, logs to `/var/log/vw-backup.log`) |
 | `homepage/` | Dashboard layout and service tiles |
 | `scripts/hermes-heartbeat.sh` | Cron job (every minute) that pings an Uptime Kuma push monitor only while the Hermes Agent service is healthy |
+| `scripts/hermes-nightly-backup.sh` | 02:45 cron: `hermes backup` zip (newest 3 kept), which `backup.sh` then copies to USB |
 | `docs/pihole-setup.md` | Full Pi-hole guide: install, network, blocklists, Unbound, Tailscale, maintenance |
 | `docs/stack-setup.md` | Step-by-step for the Docker stack, Tailscale and backups |
 

@@ -17,4 +17,7 @@ cd /home/<user>/stack
 trap "docker compose start $APPS" EXIT  # restart apps even if the copy fails
 docker compose stop $APPS
 rsync -a --delete --exclude vw-data --exclude "*.bak-*" /home/<user>/stack/ "$DEST/stack/"
+# Hermes backup zips (made at 02:45 by the user crontab) and helper scripts.
+rsync -a /home/<user>/hermes-backups/ "$DEST/hermes/"
+rsync -a /home/<user>/bin/ "$DEST/bin/"
 echo "Backup OK $(date)"
