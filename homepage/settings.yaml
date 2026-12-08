@@ -1,0 +1,11 @@
+title: Homelab
+theme: dark
+color: slate
+headerStyle: clean
+layout:
+  Money & Home:
+    style: row
+    columns: 3
+  Tools:
+    style: row
+    columns: 3

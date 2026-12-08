@@ -1,0 +1,16 @@
+# Service data: never commit (vw-data holds the password vault)
+vw-data/
+jellyfin/
+.env
+*.sqlite3
+*.teleporter*.zip
+# App data for the rest of the stack
+kuma-data/
+homebox/
+wallos/
+actual/
+lubelogger/
+papra/
+grocy/
+forgejo/
+*.bak-*

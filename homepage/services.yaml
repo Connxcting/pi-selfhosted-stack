@@ -1,0 +1,51 @@
+- Money & Home:
+    - Actual Budget:
+        href: https://<pi-name>.<tailnet>.ts.net:8447
+        description: Budget
+        icon: actual-budget.png
+        siteMonitor: http://actual:5006
+    - Wallos:
+        href: https://<pi-name>.<tailnet>.ts.net:8446
+        description: Subscriptions
+        icon: wallos.png
+        siteMonitor: http://wallos:80
+    - Grocy:
+        href: https://<pi-name>.<tailnet>.ts.net:8449
+        description: Groceries and pantry
+        icon: grocy.png
+        siteMonitor: http://grocy:80
+    - Homebox:
+        href: https://<pi-name>.<tailnet>.ts.net:8445
+        description: Home inventory
+        icon: homebox.png
+        siteMonitor: http://homebox:7745
+    - LubeLogger:
+        href: https://<pi-name>.<tailnet>.ts.net:8450
+        description: Car maintenance
+        icon: lubelogger.png
+        siteMonitor: http://lubelogger:8080
+    - Papra:
+        href: https://<pi-name>.<tailnet>.ts.net:8451
+        description: Documents
+        icon: papra.png
+        siteMonitor: http://papra:1221
+- Tools:
+    - Uptime Kuma:
+        href: https://<pi-name>.<tailnet>.ts.net:8444
+        description: Is everything up?
+        icon: uptime-kuma.png
+        siteMonitor: http://uptime-kuma:3001
+    - Vaultwarden:
+        href: https://<pi-name>.<tailnet>.ts.net:8443
+        description: Passwords
+        icon: vaultwarden.png
+        siteMonitor: http://vaultwarden:80
+    - Forgejo:
+        href: https://<pi-name>.<tailnet>.ts.net:8452
+        description: Git server
+        icon: forgejo.png
+        siteMonitor: http://forgejo:3000
+    - Pi-hole:
+        href: http://<pi-ip>/admin
+        description: Ad blocking DNS
+        icon: pi-hole.png

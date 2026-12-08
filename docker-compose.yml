@@ -1,0 +1,133 @@
+services:
+  vaultwarden:
+    image: vaultwarden/server:latest
+    container_name: vaultwarden
+    restart: unless-stopped
+    environment:
+      DOMAIN: "https://<pi-name>.<tailnet>.ts.net:8443"
+      SIGNUPS_ALLOWED: "false"   # "true" only while creating the first account
+    volumes:
+      - ./vw-data:/data
+    ports:
+      - "127.0.0.1:8081:80"     # only reachable through `tailscale serve`, not the LAN
+
+  uptime-kuma:
+    image: louislam/uptime-kuma:2
+    container_name: uptime-kuma
+    restart: unless-stopped
+    volumes:
+      - ./kuma-data:/app/data
+    ports:
+      - "127.0.0.1:3001:3001"
+
+  homebox:
+    image: ghcr.io/sysadminsmedia/homebox:latest
+    container_name: homebox
+    restart: unless-stopped
+    environment:
+      TZ: America/Chicago
+      HBOX_OPTIONS_ALLOW_REGISTRATION: "true"  # set to false after your account exists
+      HBOX_AUTH_API_KEY_PEPPER: ${HOMEBOX_PEPPER}
+    volumes:
+      - ./homebox:/data
+    ports:
+      - "127.0.0.1:7745:7745"
+
+  wallos:
+    image: bellamy/wallos:latest
+    container_name: wallos
+    restart: unless-stopped
+    environment:
+      TZ: America/Chicago
+    volumes:
+      - ./wallos/db:/var/www/html/db
+      - ./wallos/logos:/var/www/html/images/uploads/logos
+    ports:
+      - "127.0.0.1:8282:80"
+
+  actual:
+    image: actualbudget/actual-server:latest
+    container_name: actual
+    restart: unless-stopped
+    volumes:
+      - ./actual:/data
+    ports:
+      - "127.0.0.1:5006:5006"
+
+  lubelogger:
+    image: ghcr.io/hargata/lubelogger:latest
+    container_name: lubelogger
+    restart: unless-stopped
+    volumes:
+      - ./lubelogger/data:/App/data
+      - ./lubelogger/keys:/root/.aspnet/DataProtection-Keys
+    ports:
+      - "127.0.0.1:8090:8080"
+
+  papra:
+    image: ghcr.io/papra-hq/papra:latest
+    container_name: papra
+    restart: unless-stopped
+    user: "1000:1000"
+    environment:
+      AUTH_SECRET: ${PAPRA_AUTH_SECRET}
+      APP_BASE_URL: https://<pi-name>.<tailnet>.ts.net:8451
+    volumes:
+      - ./papra:/app/app-data
+    ports:
+      - "127.0.0.1:1221:1221"
+
+  grocy:
+    image: lscr.io/linuxserver/grocy:latest
+    container_name: grocy
+    restart: unless-stopped
+    environment:
+      PUID: "1000"
+      PGID: "1000"
+      TZ: America/Chicago
+    volumes:
+      - ./grocy:/config
+    ports:
+      - "127.0.0.1:9283:80"
+
+  forgejo:
+    image: codeberg.org/forgejo/forgejo:17
+    container_name: forgejo
+    restart: unless-stopped
+    environment:
+      USER_UID: "1000"
+      USER_GID: "1000"
+      FORGEJO__server__ROOT_URL: https://<pi-name>.<tailnet>.ts.net:8452/
+    volumes:
+      - ./forgejo:/data
+      - /etc/localtime:/etc/localtime:ro
+    ports:
+      - "127.0.0.1:3000:3000"
+
+  homepage:
+    image: ghcr.io/gethomepage/homepage:latest
+    container_name: homepage
+    restart: unless-stopped
+    environment:
+      HOMEPAGE_ALLOWED_HOSTS: <pi-name>.<tailnet>.ts.net:8453
+      PUID: "1000"
+      PGID: "1000"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    volumes:
+      - ./homepage:/app/config
+    ports:
+      - "127.0.0.1:3010:3000"
+
+  # Next: uncomment once there is media to serve.
+  # jellyfin:
+  #   image: jellyfin/jellyfin:latest
+  #   container_name: jellyfin
+  #   restart: unless-stopped
+  #   user: "1000:1000"
+  #   volumes:
+  #     - ./jellyfin/config:/config
+  #     - ./jellyfin/cache:/cache
+  #     - /mnt/media:/media:ro    # media folder, read-only
+  #   ports:
+  #     - "8096:8096"
