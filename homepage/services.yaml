@@ -51,7 +51,7 @@
         siteMonitor: http://vaultwarden:80
     - Forgejo:
         href: https://<pi-name>.<tailnet>.ts.net:8452
-        description: Git server
+        description: Private git server
         icon: forgejo.png
         siteMonitor: http://forgejo:3000
     - Pi-hole:
@@ -62,3 +62,18 @@
         href: http://<pi-ip>:8123
         description: Smart home and Roberto AI (home Wi-Fi only)
         icon: home-assistant.png
+
+- Voice & AI:
+    - Hermes:
+        description: Voice assistant's brain (no web page). Telegram bot + API for Home Assistant. Up/down shows in Uptime Kuma
+        icon: mdi-robot-outline
+    - Whisper:
+        description: Speech to text for the voice assistant (background service, port 10300)
+        icon: mdi-microphone
+    - Piper:
+        description: Text to speech for the voice assistant (background service, port 10200)
+        icon: mdi-account-voice
+    - DeepSeek Harness:
+        href: http://localhost:3080
+        description: Coding agent on the desktop PC, only while it is running
+        icon: mdi-code-braces

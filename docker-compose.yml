@@ -100,6 +100,8 @@ services:
       USER_GID: "1000"
       FORGEJO__server__ROOT_URL: https://<pi-name>.<tailnet>.ts.net:8452/
       FORGEJO__service__DISABLE_REGISTRATION: "true"
+      FORGEJO__repository__ENABLE_PUSH_CREATE_USER: "true"       # `git push` to a new name creates the repo
+      FORGEJO__repository__DEFAULT_PUSH_CREATE_PRIVATE: "true"   # ...and it starts private
     volumes:
       - ./forgejo:/data
       - /etc/localtime:/etc/localtime:ro
