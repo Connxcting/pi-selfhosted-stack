@@ -121,6 +121,21 @@ services:
     ports:
       - "127.0.0.1:3010:3000"
 
+  donetick:
+    image: donetick/donetick:latest
+    container_name: donetick
+    restart: unless-stopped
+    environment:
+      DT_ENV: selfhosted
+      DT_SQLITE_PATH: /donetick-data/donetick.db
+      DT_JWT_SECRET: ${DONETICK_JWT}
+      TZ: America/Chicago
+    volumes:
+      - ./donetick/data:/donetick-data
+      - ./donetick/config:/config
+    ports:
+      - "127.0.0.1:2021:2021"
+
   # Next: uncomment once there is media to serve.
   # jellyfin:
   #   image: jellyfin/jellyfin:latest

@@ -2,7 +2,7 @@
 
 A Raspberry Pi 5 (Pironman case, NVMe boot) that started as a Pi-hole ad-blocker and is growing into a small, carefully chosen self-hosted stack, without overloading the hardware or breaking DNS for the house.
 
-> **Status:** Pi-hole, Tailscale, Vaultwarden and 9 more self-hosted apps running behind a Homepage dashboard, with nightly backups of the whole stack (Dec 2026). Donetick, OpenCloud and Jellyfin next.
+> **Status:** Pi-hole, Tailscale, Vaultwarden and 10 more self-hosted apps running behind a Homepage dashboard, with nightly backups of the whole stack (Dec 2026). OpenCloud and Jellyfin next.
 
 ## Architecture
 ```mermaid
@@ -42,7 +42,7 @@ flowchart LR
 | **Forgejo** | Private Git server | tailnet only (HTTPS :8452) | ✅ running |
 | **Homepage** | One dashboard with a live up/down tile per app | tailnet only (HTTPS :8453) | ✅ running, pinned to the PC taskbar |
 | **Backups** | Nightly `sqlite3 .backup` for the vault + rsync of the whole stack to an ext4 USB drive | local | ✅ 03:00 cron, tested |
-| **Donetick** | Chores | tailnet only | next |
+| **Donetick** | Chores | tailnet only (HTTPS :8448) | ✅ running, sign-up closed |
 | **OpenCloud** | File sync | tailnet only | planned |
 | **Jellyfin** | Media server (direct play) | LAN | next |
 | **Unbound** | Private recursive DNS with DNSSEC | localhost only | planned |
