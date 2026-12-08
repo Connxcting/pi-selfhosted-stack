@@ -12,12 +12,15 @@ rsync -a --exclude 'db.sqlite3*' "$SRC/" "$DEST/vw-data/"
 find "$DEST" -maxdepth 1 -name 'vw-db-*.sqlite3' -mtime +30 -delete
 
 # All other apps: stop for a few seconds so their databases copy cleanly.
-APPS="uptime-kuma homebox wallos actual lubelogger papra grocy forgejo homepage"
+APPS="uptime-kuma homebox wallos actual lubelogger papra grocy forgejo homepage donetick opencloud"
 cd /home/<user>/stack
 trap "docker compose start $APPS" EXIT  # restart apps even if the copy fails
 docker compose stop $APPS
-rsync -a --delete --exclude vw-data --exclude "*.bak-*" /home/<user>/stack/ "$DEST/stack/"
+# OpenCloud file contents are left out (too big for the USB stick; the desktop sync app keeps a copy).
+rsync -a --delete --exclude vw-data --exclude "*.bak-*" --exclude opencloud/data/storage/users --exclude opencloud/data/storage/uploads /home/<user>/stack/ "$DEST/stack/"
 # Hermes backup zips (made at 02:45 by the user crontab) and helper scripts.
 rsync -a /home/<user>/hermes-backups/ "$DEST/hermes/"
 rsync -a /home/<user>/bin/ "$DEST/bin/"
 echo "Backup OK $(date)"
+# Tell Uptime Kuma the backup finished; no check-in within 25 h = Telegram alert.
+curl -fsS -m 10 -o /dev/null "http://127.0.0.1:3001/api/push/$(cat /home/<user>/.kuma-backup-push)?status=up&msg=Backup%20OK" || true
