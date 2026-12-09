@@ -198,3 +198,18 @@ services:
       - ./piper-data:/data
     ports:
       - "127.0.0.1:10200:10200"
+
+  # Streams the Jarvis eyes dashboard to the Echo Show (TECHO5 dashcast). LAN only, never forward this port.
+  dashcast:
+    image: ghcr.io/huskerminion/techo5-dashcast:latest
+    container_name: dashcast
+    restart: unless-stopped
+    ports:
+      - "<pi-ip>:9555:9555"
+    environment:
+      HA_URL: http://172.18.0.1:8123
+      HA_TOKEN: ${DASHCAST_HA_TOKEN}
+      DASHCAST_KEY: ${DASHCAST_KEY}
+      DASHCAST_WARM_FOR: 12h
+      DASHCAST_WARM_COUNT: 1
+    shm_size: 256m
