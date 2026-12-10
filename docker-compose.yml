@@ -154,18 +154,21 @@ services:
       - ./opencloud/config:/etc/opencloud
       - ./opencloud/data:/var/lib/opencloud
 
-  # Next: uncomment once there is media to serve.
-  # jellyfin:
-  #   image: jellyfin/jellyfin:latest
-  #   container_name: jellyfin
-  #   restart: unless-stopped
-  #   user: "1000:1000"
-  #   volumes:
-  #     - ./jellyfin/config:/config
-  #     - ./jellyfin/cache:/cache
-  #     - /mnt/media:/media:ro    # media folder, read-only
-  #   ports:
-  #     - "8096:8096"
+  # Media server, direct play only (the Pi 5 has no hardware encoder).
+  # Bound to the LAN IP so a TV can cast from it; tailnet access is tailscale serve :8455 -> <pi-ip>:8096.
+  jellyfin:
+    image: jellyfin/jellyfin:latest
+    container_name: jellyfin
+    restart: unless-stopped
+    user: "1000:1000"
+    environment:
+      TZ: America/Chicago
+    volumes:
+      - ./jellyfin/config:/config
+      - ./jellyfin/cache:/cache
+      - ./jellyfin/media:/media:ro   # movies in media/movies/<Title (Year)>/, read-only
+    ports:
+      - "<pi-ip>:8096:8096"   # LAN only, never forward from the router
 
   homeassistant:
     image: ghcr.io/home-assistant/home-assistant:stable

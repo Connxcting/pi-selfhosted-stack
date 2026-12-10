@@ -2,7 +2,7 @@
 
 A Raspberry Pi 5 (Pironman case, NVMe boot) that started as a Pi-hole ad-blocker and is growing into a small, carefully chosen self-hosted stack, without overloading the hardware or breaking DNS for the house.
 
-> **Status:** Pi-hole, Tailscale, Vaultwarden and 11 more self-hosted apps running behind a Homepage dashboard, with nightly backups of the whole stack (Dec 2026). Jellyfin next.
+> **Status:** Pi-hole, Tailscale, Vaultwarden and 11 more self-hosted apps running behind a Homepage dashboard, with nightly backups of the whole stack (Dec 2026). Jellyfin added Dec 11, which completes the original plan.
 
 ## Architecture
 ```mermaid
@@ -16,10 +16,10 @@ flowchart LR
         APPS[9 Docker apps<br/>all on 127.0.0.1]
         HP[Homepage dashboard]
         HA[Home Assistant + Whisper + Piper<br/>voice for the Echo Show]
-        JF[Jellyfin :8096<br/>next]
+        JF[Jellyfin<br/>LAN :8096]
         B[backup.sh<br/>nightly cron]
     end
-    TS[Tailscale serve<br/>HTTPS :8443-8453] --> VW
+    TS[Tailscale serve<br/>HTTPS :8443-8455] --> VW
     TS --> APPS
     TS --> HP
     P[Phone / laptop<br/>anywhere] -->|tailnet| TS
@@ -48,7 +48,7 @@ flowchart LR
 | **Home Assistant** | Smart home hub and voice pipeline for the Echo Show ("Roberto AI") | LAN (:8123) | ✅ running |
 | **Whisper** | Speech to text for Home Assistant (Wyoming) | localhost only (:10300) | ✅ running |
 | **Piper** | Text to speech for Home Assistant (Wyoming) | localhost only (:10200) | ✅ running |
-| **Jellyfin** | Media server (direct play) | LAN | next |
+| **Jellyfin** | Media server (direct play) | LAN (:8096, for casting to the TV) + tailnet (HTTPS :8455) | ✅ running, test movie casts to the TV |
 | **Unbound** | Private recursive DNS with DNSSEC | localhost only | planned |
 
 ## Design decisions
@@ -57,6 +57,7 @@ flowchart LR
 - **Move off the SD card first.** The Pi was still booting from its SD card even though an NVMe was installed. I cloned it to the NVMe with SD Card Copier and changed the boot order before installing anything, so the vault never lived on a card that wears out.
 - **Backups before features.** A nightly `sqlite3 .backup` (consistent even while the database is in use) goes to a separate USB drive. The script refuses to run if the drive isn't mounted, so it never "backs up" onto the same disk. It runs as root with `umask 077`, so the copies are root-only. Real passwords went into the vault only after a backup was checked with `PRAGMA integrity_check`.
 - **Direct play only for Jellyfin.** The Pi 5 has no hardware video encoder, so clients are set to max quality to avoid CPU transcoding.
+- **Movies stay out of the backup.** `backup.sh` skips `jellyfin/media` and `jellyfin/cache`, so movie files can't fill the USB drive. Jellyfin's settings and watch history are still backed up.
 - **Check the router before opening Pi-hole to the tailnet.** Pi-hole's "Permit all origins" is only safe when port 53 isn't forwarded. I tested ports 53, 80 and 443 from outside before turning it on.
 - **Every app on `127.0.0.1`, one Tailscale HTTPS port each.** Same pattern as Vaultwarden: nothing listens on the LAN, and no reverse proxy is needed. Caddy was skipped because Tailscale already provides the certificates and Pi-hole owns ports 80/443.
 - **Stop apps briefly for backups.** Most apps keep SQLite databases. The backup stops them for a few seconds, copies `~/stack`, and a `trap` starts them again even if the copy fails, so a copy is never taken mid-write.
@@ -77,7 +78,7 @@ flowchart LR
 ## Repo layout
 | File | What it is |
 |---|---|
-| `docker-compose.yml` | The whole stack, with Jellyfin commented out until it's deployed (placeholders, no secrets) |
+| `docker-compose.yml` | The whole stack (placeholders, no secrets) |
 | `.env.example` | Names of the secrets the stack needs |
 | `backup.sh` | Nightly backup of the vault and every app (root cron, 03:00, logs to `/var/log/vw-backup.log`) |
 | `homepage/` | Dashboard layout and service tiles |

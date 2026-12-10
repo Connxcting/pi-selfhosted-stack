@@ -17,7 +17,7 @@ cd /home/<user>/stack
 trap "docker compose start $APPS" EXIT  # restart apps even if the copy fails
 docker compose stop $APPS
 # OpenCloud file contents are left out (too big for the USB stick; the desktop sync app keeps a copy).
-rsync -a --delete --exclude vw-data --exclude "*.bak-*" --exclude opencloud/data/storage/users --exclude opencloud/data/storage/uploads /home/<user>/stack/ "$DEST/stack/"
+rsync -a --delete --exclude vw-data --exclude jellyfin/media --exclude jellyfin/cache --exclude "*.bak-*" --exclude opencloud/data/storage/users --exclude opencloud/data/storage/uploads /home/<user>/stack/ "$DEST/stack/"
 # Hermes backup zips (made at 02:45 by the user crontab) and helper scripts.
 rsync -a /home/<user>/hermes-backups/ "$DEST/hermes/"
 rsync -a /home/<user>/bin/ "$DEST/bin/"

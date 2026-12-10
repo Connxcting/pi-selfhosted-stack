@@ -144,9 +144,13 @@ sudo sqlite3 /mnt/backup/vw-db-$(date +%F).sqlite3 "PRAGMA integrity_check;"   #
 ```
 
 ### 8. Jellyfin
-1. Open `http://<pi-ip>:8096`, create the admin user, add a library at `/media`.
-2. Every Jellyfin app: **Playback → Quality → Maximum** (direct play, no transcoding).
-3. Empty library? `ls -l /mnt/media` — your user must be able to read the files.
+1. Add the `jellyfin` block from `docker-compose.yml`, then `mkdir -p ~/stack/jellyfin/{config,cache,media/movies}` and `docker compose up -d jellyfin`.
+2. Put movies in `~/stack/jellyfin/media/movies/<Title (Year)>/`. For a first test, Blender's free movie Sintel (CC BY): `https://download.blender.org/durian/movies/Sintel.2010.1080p.mkv`.
+3. Open `http://<pi-ip>:8096`: server name, admin user, then a **Movies** library at `/media/movies`. Leave "Allow remote connections" on (Tailscale traffic counts as remote); leave automatic port mapping off.
+4. Tailnet access: `tailscale serve --bg --https=8455 http://<pi-ip>:8096`.
+5. Phone: Jellyfin app → `http://<pi-ip>:8096` → play → cast icon → TV.
+6. Every Jellyfin app: **Playback → Quality → Maximum** (direct play, no transcoding).
+7. Empty library? `ls -l ~/stack/jellyfin/media/movies`: UID 1000 must be able to read the files.
 
 ### 9. Monthly maintenance
 ```bash
