@@ -16,5 +16,6 @@ systemctl is-active pironman5.service
 echo "4/4 SSH key-only"
 echo 'PasswordAuthentication no' > /etc/ssh/sshd_config.d/10-keys-only.conf
 sshd -t && systemctl reload ssh
-echo; echo "DONE. Any of 111/8086/34001 still open (should be none):"
-ss -tlnH | awk '{print $4}' | grep -E ':(111|8086|34001)$' || echo "  none"
+still=$(ss -tlnH | awk '{print $4}' | grep -E ':(111|8086|34001)$' || true)
+[ -z "$still" ] || { echo "STILL OPEN: $still"; exit 1; }
+echo; echo "DONE. Ports 111, 8086 and 34001 are closed."
