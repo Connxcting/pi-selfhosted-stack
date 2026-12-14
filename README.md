@@ -87,6 +87,10 @@ flowchart LR
 | `scripts/hermes-nightly-backup.sh` | 02:45 cron: `hermes backup` zip (newest 3 kept), which `backup.sh` then copies to USB |
 | `docs/pihole-setup.md` | Full Pi-hole guide: install, network, blocklists, Unbound, Tailscale, maintenance |
 | `docs/stack-setup.md` | Step-by-step for the Docker stack, Tailscale and backups |
+| `scripts/close-ports.sh` | Closes unused ports (111, 8086, 34001) and makes SSH key-only |
+| `scripts/firewall.sh` | ufw host firewall: home network, Tailscale and Docker allowed, everything else blocked; switches on only after every rule is confirmed |
+| `scripts/harden.sh` | Automatic security updates, root SSH login off, Docker log caps |
+| `docs/hardening.md` | What was locked down, why, and how each change was checked |
 
 ## Lessons learned
 <!-- Add an entry every time something breaks or surprises you. This section is the most interesting part for readers. -->
@@ -106,7 +110,10 @@ flowchart LR
 | 2026-12-08 | The Echo heard its wake word but never answered | Home Assistant's voice assistant had no speech-to-text or text-to-speech engine | Added Whisper and Piper containers and connected them with the Wyoming Protocol integration at `127.0.0.1` |
 | 2026-12-08 | HACS refused to install | Home Assistant 2026.11 and newer replaced HACS with the built-in Marketplace | Installed community integrations from Settings > Marketplace |
 | 2026-12-08 | Couldn't edit Home Assistant's `.storage` files from the host | The files are owned by root inside the container | Stop Home Assistant, edit them through a throwaway `docker run` of the same image, back them up first, then start it again |
+| 2026-12-14 | Docker log caps in `daemon.json` didn't apply to running containers | Log settings are fixed when a container is created | Restart Docker, then `docker compose up -d --force-recreate`, and check each container's `LogConfig` |
 
 ## Security notes
 - Service data (`vw-data/`, every app's data folder), `.env` files and Pi-hole Teleporter exports are git-ignored.
 - No real IPs, hostnames or tailnet names in this repo; placeholders like `<pi-ip>` are used instead.
+- Host firewall (ufw), SSH key-only with root login off, automatic security updates, unused ports closed. Details in [`docs/hardening.md`](docs/hardening.md).
+- Apps are reachable only from the home network and Tailscale. Nothing is exposed to the public internet.
